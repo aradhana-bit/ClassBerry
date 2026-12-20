@@ -760,3 +760,25 @@ body{background:radial-gradient(ellipse at 12% 5%,#fff0f6 0,transparent 33%),rad
 .pwa-install-button{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;padding:12px 19px;background:#8b5870;color:#fff;font:800 12px Nunito,sans-serif;box-shadow:0 8px 24px rgba(105,65,84,.22);transition:transform .2s,box-shadow .2s}
 .pwa-install-button:hover{transform:translateY(-2px);box-shadow:0 11px 28px rgba(105,65,84,.28)}
 @media(max-width:600px){.pwa-install-button{right:14px;bottom:14px;padding:11px 16px}}
+
+
+/* Berry Buddy — extra-cute plush details */
+.app-shell.theme-lavender .berry-plush-body::before{content:"🎀";position:absolute;z-index:5;top:-25px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:27px;filter:drop-shadow(0 3px 3px #9b526b35);animation:berry-bow-wiggle 3s ease-in-out infinite}
+.app-shell.theme-lavender .berry-plush-body::after{content:"♡";position:absolute;left:50%;bottom:24px;transform:translateX(-50%) rotate(-8deg);color:#fff0f5;font-size:22px;text-shadow:0 2px 4px #b9446545}
+.app-shell.theme-lavender .berry-eye{animation:berry-blink 5s ease-in-out infinite}
+.app-shell.theme-lavender .berry-eye.eye-right{animation-delay:.12s}
+.app-shell.theme-lavender .berry-cheek{animation:berry-blush 2.8s ease-in-out infinite}
+.app-shell.theme-lavender .berry-plush-stage:hover .berry-plush-arm.arm-left{transform:rotate(12deg) translateY(-8px)}
+.app-shell.theme-lavender .berry-plush-stage:hover .berry-plush-arm.arm-right{transform:rotate(-12deg) translateY(-8px)}
+.app-shell.theme-lavender .berry-plush-stage:focus-visible{outline:3px solid #dba9c4;outline-offset:5px;border-radius:28px}
+.app-shell.theme-lavender .berry-speech-bubble{transition:transform .25s,box-shadow .25s}
+.app-shell.theme-lavender .berry-speech-bubble:hover{transform:translateY(-3px);box-shadow:0 16px 32px #b58ba41c,inset 0 2px 0 #fff}
+.app-shell.theme-lavender .berry-plush-button:active{transform:scale(.97)}
+.app-shell.theme-lavender .garden-heart{animation:berry-heart-float 3.2s ease-in-out infinite}
+.app-shell.theme-lavender .garden-sparkle{animation:berry-twinkle 2.2s ease-in-out infinite}
+@keyframes berry-blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.12)}}
+@keyframes berry-blush{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.13)}}
+@keyframes berry-bow-wiggle{0%,100%{rotate:-8deg}50%{rotate:8deg}}
+@keyframes berry-heart-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-9px) rotate(8deg)}}
+@keyframes berry-twinkle{0%,100%{opacity:.55;scale:.9}50%{opacity:1;scale:1.16}}
+@media(prefers-reduced-motion:reduce){.app-shell.theme-lavender .berry-eye,.app-shell.theme-lavender .berry-cheek,.app-shell.theme-lavender .garden-heart,.app-shell.theme-lavender .garden-sparkle,.app-shell.theme-lavender .berry-plush-body::before{animation:none}}
