@@ -35,7 +35,7 @@ export default function CloudAccount({snapshot,onRestore}) {
         const verified=await authClient.emailOtp.verifyEmail({email,otp:otp.trim()});
         if(verified.error)throw new Error(verified.error.message||"That code could not be verified. Check it and try again.");
         const current=await authClient.getSession();
-        if(current.data?.user){setSession(current.data);setHasSynced(false);setSyncState("Connected");setMessage("Email verified! Your ClassBerry account is ready. Sync your data below.");}
+        if(current.data?.user){setSession(current.data);setHasSynced(false);setSyncState("Connected");setOpen(false);setMessage("Email verified! Your ClassBerry account is connected.");}
         else setMessage("Email verified! Now sign in with your email and password.");
         setMode("signin");setOtp("");setPassword("");
       }else{
@@ -51,7 +51,7 @@ export default function CloudAccount({snapshot,onRestore}) {
           throw new Error(msg);
         }
         const current=await authClient.getSession();
-        if(current.data?.user){setSession(current.data);setHasSynced(false);setSyncState("Connected");setMessage("Account connected. Sync your ClassBerry data below.");}
+        if(current.data?.user){setSession(current.data);setHasSynced(false);setSyncState("Connected");setOpen(false);setMessage("Account connected successfully.");}
         else if(mode==="signup"){setMode("verify");setMessage("We sent a 6-digit verification code to your email. Enter it below to activate your account.");}
         else setMessage("Sign-in complete. If verification is still pending, request a new code.");
       }
