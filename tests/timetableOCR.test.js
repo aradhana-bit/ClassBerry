@@ -22,7 +22,24 @@ test("maps separate weekday headers, time rows and subject cells by position",()
   ["Tuesday","Design and Analysis of Algorithms","09:00","10:00"]
  ]);
 });
-test("ignores unrecognized subjects and invalid time ranges",()=>{
- const result=parseTimetableOCR({text:"Monday 11:00 - 10:00 Unknown Subject"},subjects);
- assert.equal(result.length,0);
+test("parses AM/PM ranges including noon and midnight",()=>{
+ const morning=parseTimetableOCR({text:"Monday 09:30 AM - 10:30 AM Database Systems"},subjects);
+ const afternoon=parseTimetableOCR({text:"Tuesday 12:00 PM - 01:00 PM Database Systems"},subjects);
+ const midnight=parseTimetableOCR({text:"Wednesday 12:00 AM - 01:00 AM Database Systems"},subjects);
+ assert.deepEqual([morning[0].start,morning[0].end],["09:30","10:30"]);
+ assert.deepEqual([afternoon[0].start,afternoon[0].end],["12:00","13:00"]);
+ assert.deepEqual([midnight[0].start,midnight[0].end],["00:00","01:00"]);
+});
+test("ignores unrecognized subjects, invalid times and invalid 12-hour clock values",()=>{
+ for(const text of [
+  "Monday 11:00 - 10:00 Unknown Subject",
+  "Monday 13:00 PM - 14:00 PM Database Systems",
+  "Monday 00:00 AM - 01:00 AM Database Systems"
+ ]){
+  assert.equal(parseTimetableOCR({text},subjects).length,0);
+ }
+});
+test("removes duplicate subject slots",()=>{
+ const result=parseTimetableOCR({text:"Monday 09:00 AM - 10:00 AM Database Systems\nMonday 09:00 AM - 10:00 AM Database Systems"},subjects);
+ assert.equal(result.length,1);
 });
