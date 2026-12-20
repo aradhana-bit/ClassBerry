@@ -30,16 +30,25 @@ test("a missed class cannot be recovered at a 100 percent target",()=>{
   assert.equal(recovery({present:9,total:10,target:100}),null);
   assert.equal(recovery({present:10,total:10,target:100}),0);
 });
-test("invalid and inconsistent records do not produce misleading calculations",()=>{
+test("invalid and inconsistent attendance counts do not produce misleading calculations",()=>{
   for(const subject of [
     {present:-1,total:10,target:75},
     {present:11,total:10,target:75},
     {present:1,total:0,target:75},
-    {present:1,total:10,target:101},
-    {present:1,total:10,target:0},
     {present:NaN,total:10,target:75}
   ]){
     assert.equal(pct(subject),0);
+    assert.equal(skips(subject),0);
+    assert.equal(recovery(subject),null);
+    assert.equal(isAtRisk(subject),false);
+  }
+});
+test("invalid targets disable planning without hiding valid attendance percentages",()=>{
+  for(const subject of [
+    {present:1,total:10,target:101},
+    {present:1,total:10,target:0}
+  ]){
+    assert.equal(pct(subject),10);
     assert.equal(skips(subject),0);
     assert.equal(recovery(subject),null);
     assert.equal(isAtRisk(subject),false);
