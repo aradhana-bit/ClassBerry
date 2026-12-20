@@ -141,7 +141,7 @@ export default function App() {
             {subjects.length > 0 && <section className="forecast-panel"><div className="forecast-heading"><div><span className="eyebrow">✧ LOOKING AHEAD</span><h2>Semester-end forecast</h2><p>Estimate your attendance if you attend your upcoming classes.</p></div><label>UPCOMING CLASSES<input type="number" min="0" max="200" value={forecastClasses} onChange={e=>setForecastClasses(Math.min(200,Math.max(0,Number(e.target.value)||0)))} /></label></div><div className="forecast-grid">{subjects.map(s=>{const projected=s.total+forecastClasses?(s.present+forecastClasses)/(s.total+forecastClasses)*100:0;const rounded=Number(projected.toFixed(2));const needed=recovery(s);return <article className={"forecast-card attendance-" + attendanceTone(projected,s.target,s.total+forecastClasses>0)} key={s.id}><div><b>{s.name}</b><span className={projected>=s.target?"pill good":"pill danger"}>{projected>=s.target?"On track":"Below target"}</span></div><strong>{fmtPct(rounded)}<small>%</small></strong><div className="progress"><i style={{width:Math.min(100,projected)+"%"}} /></div><p>Projected after {forecastClasses} attended {forecastClasses===1?"class":"classes"} · Target {s.target}%</p><small>{projected>=s.target?"This pace keeps you at your target.":needed===null?"A 100% target requires perfect attendance.":"You need "+needed+" consecutive attended classes from your current record to reach target."}</small></article>;})}</div><p className="forecast-disclaimer">Forecast assumes every upcoming class is attended. Change the number to test a different horizon; your attendance records are not changed.</p></section>}
           </>}
 
-          {active === "Berry Buddy" && <BerryBuddy />}
+          {active === "Berry Buddy" && <BerryBuddy hearts={buddyHearts} setHearts={setBuddyHearts} checkin={buddyCheckin} setCheckin={setBuddyCheckin} snack={buddySnack} setSnack={setBuddySnack} subjects={subjects} />}
 
           {active === "Skip planner" && <>
             <section className="welcome"><div><span className="eyebrow">◷ THINK BEFORE YOU SKIP</span><h1>Can I miss <em>a class?</em></h1><p>Try a what-if scenario without changing your actual attendance.</p></div></section>
@@ -158,43 +158,55 @@ export default function App() {
 }
 
 
-function BerryBuddy() {
-  const [mood,setMood]=useState(0);
-  const [hello,setHello]=useState(false);
-  const moods=[
-    {title:"Hiii, I’m Berry!",line:"I saved you the comfiest little spot in my garden. Come sit with me for a while. ♡",tag:"your tiny strawberry friend"},
-    {title:"You’re my sunshine!",line:"A little reminder that you deserve soft days, warm hugs and lovely things.",tag:"feeling extra cuddly"},
-    {title:"A slow little day",line:"No rush, bestie. Take a breath, get cozy and let the day unfold gently.",tag:"cozy mode: on"},
-    {title:"You came back!",line:"My tiny berry heart just did a happy little flip. Sending you a squishy hug!",tag:"so happy to see you"}
-  ];
-  const current=moods[mood];
-  function visitBerry(){setMood(value=>(value+1)%moods.length);setHello(true);}
+function BerryBuddy({ hearts, setHearts, checkin, setCheckin, snack, setSnack, subjects }) {
+  const [mood,setMood]=useState("happy");
+  const [message,setMessage]=useState("Hiii bestie! I'm Berry. Want to hang out in my little garden?");
+  const [outfit,setOutfit]=useState("classic");
+  const today=new Date().toLocaleDateString("en-CA");
+  const totalClasses=subjects.reduce((n,s)=>n+s.total,0);
+  const overall=totalClasses?subjects.reduce((n,s)=>n+s.present,0)/totalClasses*100:0;
+  const risk=subjects.filter(isAtRisk).length;
+  const treats=[{id:"strawberry",label:"Strawberry",emoji:"🍓"},{id:"cookie",label:"Cookie",emoji:"🍪"},{id:"milk",label:"Berry milk",emoji:"🥛"}];
+  const outfits=[{id:"classic",label:"Classic Berry",emoji:"🍃",cost:0},{id:"bow",label:"Pink bow",emoji:"🎀",cost:3},{id:"crown",label:"Little crown",emoji:"👑",cost:8},{id:"flower",label:"Flower crown",emoji:"🌸",cost:15}];
+  const bondLevel=Math.floor(hearts/5)+1;
+  const nextLevel=5-(hearts%5);
+  function feedBerry(){setHearts(n=>n+1);setMood("loved");setMessage("Yummm! " + (treats.find(t=>t.id===snack)?.label||"A treat") + " is my favourite. You're the sweetest!");}
+  function dailyCheckin(){if(checkin===today){setMessage("We already had our little check-in today. Sending you another hug anyway! ♡");return;}setCheckin(today);setHearts(n=>n+2);setMood("excited");setMessage("Daily cuddle collected! Two little hearts for showing up. I'm proud of you!");}
+  function cuddle(){setMood("loved");setMessage("SQUISHHH! Sending the biggest strawberry hug right back to you!");}
+  function chooseOutfit(item){if(item.cost>hearts){setMessage("A little more bonding first, bestie! Earn " + (item.cost-hearts) + " more hearts to unlock this look.");return;}setOutfit(item.id);setMessage("Do I look adorable? I picked this outfit just for our little adventures!");setMood("excited");}
+  const encouragement=risk>0?"A few subjects need some love. Let's make a gentle comeback plan, one class at a time.":totalClasses===0?"Your semester story is just beginning. Add a subject and we'll grow together!":overall>=75?"Look at you showing up! Your consistency makes my little heart sparkle.":"Every class is a fresh chance. I'm cheering for you, always.";
   return <>
-    <section className="welcome berry-welcome"><div><span className="eyebrow">A LITTLE CORNER OF COZINESS</span><h1>Berry’s <em>cozy corner.</em></h1><p>A tiny strawberry garden made for soft moments and sweet hellos.</p></div></section>
-    <section className="berry-plush-garden">
+    <section className="welcome berry-welcome"><div><span className="eyebrow">YOUR TINY STUDY SIDEKICK</span><h1>Berry’s <em>bestie club.</em></h1><p>Feed, cuddle and dress up Berry while you build your semester streak.</p></div></section>
+    <section className="berry-plush-garden berry-pet-garden">
       <span className="garden-cloud cloud-one"></span><span className="garden-cloud cloud-two"></span>
       <span className="garden-flower flower-one">✿</span><span className="garden-flower flower-two">✿</span><span className="garden-sparkle sparkle-one">✧</span><span className="garden-sparkle sparkle-two">✦</span><span className="garden-heart">♡</span>
       <div className="berry-plush-copy">
-        <span className="berry-plush-kicker">A NOTE FROM BERRY</span>
-        <div className="berry-speech-bubble"><span className="speech-tail"></span><h2>{current.title}</h2><p>{current.line}</p></div>
-        <span className="berry-plush-caption">{current.tag}</span>
-        <button className="berry-plush-button" onClick={visitBerry}>{hello?"Give Berry another hello":"Say hii to Berry"} <span>♡</span></button>
+        <span className="berry-plush-kicker">BERRY'S LITTLE DIARY</span>
+        <div className="berry-speech-bubble"><span className="speech-tail"></span><h2>{mood==="excited"?"Eeee! Bestie time!":mood==="loved"?"I feel so loved!":"Hiii, bestie!"}</h2><p>{message}</p></div>
+        <span className="berry-plush-caption">Level {bondLevel} bestie · {hearts} friendship hearts ♡</span>
+        <div className="berry-pet-actions"><button className="berry-plush-button" onClick={feedBerry}>Feed {treats.find(t=>t.id===snack)?.emoji||"🍓"} <span>+1 ♡</span></button><button className="berry-plush-button berry-cuddle-button" onClick={cuddle}>Big cuddle <span>♡</span></button></div>
       </div>
-      <button className="berry-plush-stage" onClick={visitBerry} aria-label="Give Berry a little hello">
-        <span className="berry-cushion"></span>
-        <span className="berry-plush-shadow"></span>
-        <span className="berry-plush-arm arm-left"></span><span className="berry-plush-arm arm-right"></span>
-        <span className="berry-plush-leg leg-left"></span><span className="berry-plush-leg leg-right"></span>
-        <span className="berry-plush-body">
-          <span className="berry-leaf leaf-a"></span><span className="berry-leaf leaf-b"></span><span className="berry-leaf leaf-c"></span><span className="berry-leaf leaf-d"></span><span className="berry-leaf-stem"></span>
+      <button className={"berry-plush-stage berry-outfit-"+outfit} onClick={cuddle} aria-label="Cuddle Berry">
+        <span className="berry-cushion"></span><span className="berry-plush-shadow"></span>
+        <span className="berry-plush-arm arm-left"></span><span className="berry-plush-arm arm-right"></span><span className="berry-plush-leg leg-left"></span><span className="berry-plush-leg leg-right"></span>
+        <span className="berry-plush-body"><span className="berry-leaf leaf-a"></span><span className="berry-leaf leaf-b"></span><span className="berry-leaf leaf-c"></span><span className="berry-leaf leaf-d"></span><span className="berry-leaf-stem"></span>
           <span className="berry-seed seed-a"></span><span className="berry-seed seed-b"></span><span className="berry-seed seed-c"></span><span className="berry-seed seed-d"></span><span className="berry-seed seed-e"></span><span className="berry-seed seed-f"></span><span className="berry-seed seed-g"></span><span className="berry-seed seed-h"></span>
           <span className="berry-eye eye-left"></span><span className="berry-eye eye-right"></span><span className="berry-cheek cheek-left"></span><span className="berry-cheek cheek-right"></span><span className="berry-smile"></span>
-        </span>
-        <span className="berry-plush-label">Berry ♡</span>
+          <span className="berry-outfit-accessory">{outfits.find(o=>o.id===outfit)?.emoji}</span>
+        </span><span className="berry-plush-label">tap for hugs ♡</span>
       </button>
       <span className="garden-ground-flower ground-one">✿</span><span className="garden-ground-flower ground-two">✿</span>
     </section>
-    <div className="berry-gentle-reminder"><span>♡</span><p><b>A tiny reminder</b> — You don’t have to do everything today. Just be kind to yourself, okay?</p></div>
+    <section className="berry-pet-panel">
+      <div className="berry-pet-panel-heading"><div><span className="eyebrow">A LITTLE CARE GOES A LONG WAY</span><h2>Berry's care corner</h2><p>Every treat and check-in makes your friendship grow.</p></div><div className="berry-heart-counter">♡ {hearts} <small>hearts</small></div></div>
+      <div className="berry-care-grid">
+        <article className="berry-care-card"><span className="berry-care-icon">🍓</span><h3>Snack time</h3><p>Pick a treat and make Berry's day.</p><select value={snack} onChange={e=>setSnack(e.target.value)}>{treats.map(t=><option key={t.id} value={t.id}>{t.emoji} {t.label}</option>)}</select><button onClick={feedBerry}>Give a treat · +1 heart</button></article>
+        <article className="berry-care-card"><span className="berry-care-icon">☀️</span><h3>Daily hello</h3><p>{checkin===today?"Your daily hello is collected. Come back tomorrow for more hearts!":"Check in once a day to earn 2 friendship hearts."}</p><button onClick={dailyCheckin} disabled={checkin===today}>{checkin===today?"✓ Checked in today":"Collect daily hearts · +2"}</button></article>
+        <article className="berry-care-card"><span className="berry-care-icon">🌷</span><h3>Friendship level</h3><p>You're at level {bondLevel}. {nextLevel} more heart{nextLevel===1?"":"s"} until the next level!</p><div className="berry-level-track"><i style={{width:(hearts%5)*20+"%"}} /></div><small>{hearts%5}/5 hearts to next level</small></article>
+      </div>
+      <div className="berry-outfit-section"><div><span className="eyebrow">THE LITTLE DRESS-UP CLOSET</span><h2>Pick Berry's look</h2><p>Unlock cute accessories as your friendship grows.</p></div><div className="berry-outfit-grid">{outfits.map(item=><button key={item.id} className={outfit===item.id?"berry-outfit-option selected":"berry-outfit-option"} onClick={()=>chooseOutfit(item)}><span>{item.emoji}</span><b>{item.label}</b><small>{item.cost===0?"Always yours":item.cost+" hearts"}</small>{item.cost>hearts&&<i>🔒</i>}</button>)}</div></div>
+    </section>
+    <div className="berry-gentle-reminder"><span>♡</span><p><b>A little note from Berry</b> — {encouragement}</p></div>
   </>;
 }
 function Empty({onAdd}) {
