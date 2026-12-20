@@ -38,7 +38,7 @@ The goal is simple: make attendance numbers clear, useful and less stressful.
 | **Smart Advisor** | Review safe skips, recovery calculations, risk status and semester-end attendance forecasts. |
 | **Berry Buddy** | A friendly companion with saved preferences and progress. |
 | **Cloud account** | Optional email sign-up/sign-in with verification and manual sync to keep your data available across devices. |
-| **Installable app** | Install ClassBerry from a supported browser; the service worker caches the app shell for offline launch. |
+| **Installable app** | Install ClassBerry from a supported browser; the service worker caches the app shell and can fall back to it when the server is unreachable. |
 | **Mobile setup** | Capacitor configuration and setup instructions are included for Android and iOS builds. |
 
 ## 🧁 Getting started
