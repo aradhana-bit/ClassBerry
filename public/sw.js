@@ -13,12 +13,13 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request).then(async response => {
       if (response.ok) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put("/", copy));
+        return response;
       }
-      return response;
+      return await caches.match("/") || response;
     }).catch(() => caches.match("/")));
     return;
   }
