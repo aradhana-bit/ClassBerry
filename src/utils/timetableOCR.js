@@ -13,9 +13,11 @@ const toMinutes=(value,inheritedMeridiem="")=>{
   const suffix=(raw.match(/AM|PM/)||[])[0]||inheritedMeridiem;
   raw=raw.replace(/AM|PM/,"");
   let [hour,minute="00"]=raw.split(":").map(Number);
+  if(!Number.isFinite(hour)||!Number.isFinite(minute)||minute<0||minute>59)return null;
+  if(suffix&&(hour<1||hour>12))return null;
+  if(hour>23)return null;
   if(suffix==="PM"&&hour!==12)hour+=12;
   if(suffix==="AM"&&hour===12)hour=0;
-  if(hour>23||minute>59)return null;
   return hour*60+minute;
 };
 const toClock=minutes=>String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0");
@@ -32,7 +34,7 @@ export function parseTimetableOCR(data,subjects){
   const times=source.map(line=>({line,range:timeRange(line.text),...center(line)})).filter(item=>item.range&&item.line.bbox);
   const found=[];
   for(const line of source){
-    const subject=subjects.find(item=>line.text.toLowerCase().includes(item.name.toLowerCase()));
+    const subject=subjects.find(item=>line.text.toLowerCase().includes(String(item.name||"").toLowerCase()));
     if(!subject)continue;
     const pos=center(line);
     const directDay=dayFrom(line.text);
