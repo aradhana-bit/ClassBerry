@@ -782,3 +782,39 @@ body{background:radial-gradient(ellipse at 12% 5%,#fff0f6 0,transparent 33%),rad
 @keyframes berry-heart-float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-9px) rotate(8deg)}}
 @keyframes berry-twinkle{0%,100%{opacity:.55;scale:.9}50%{opacity:1;scale:1.16}}
 @media(prefers-reduced-motion:reduce){.app-shell.theme-lavender .berry-eye,.app-shell.theme-lavender .berry-cheek,.app-shell.theme-lavender .garden-heart,.app-shell.theme-lavender .garden-sparkle,.app-shell.theme-lavender .berry-plush-body::before{animation:none}}
+
+/* Berry Buddy — interactive pet care + unlockable wardrobe */
+.app-shell.theme-lavender .berry-pet-garden{min-height:470px}
+.app-shell.theme-lavender .berry-pet-actions{display:flex;flex-wrap:wrap;gap:9px}
+.app-shell.theme-lavender .berry-cuddle-button{background:linear-gradient(135deg,#fff8fb,#f3eafa)}
+.app-shell.theme-lavender .berry-outfit-accessory{position:absolute;z-index:7;top:-42px;left:50%;transform:translateX(-50%);font-size:35px;filter:drop-shadow(0 3px 3px #9b526b35)}
+.app-shell.theme-lavender .berry-outfit-bow .berry-outfit-accessory{top:-42px}
+.app-shell.theme-lavender .berry-outfit-crown .berry-outfit-accessory{top:-54px;font-size:39px}
+.app-shell.theme-lavender .berry-outfit-flower .berry-outfit-accessory{top:-48px;font-size:39px}
+.app-shell.theme-lavender .berry-pet-panel{margin:18px 0 20px;padding:27px;border:1px solid #f0e4ef;border-radius:25px;background:linear-gradient(145deg,#fffdfd,#fff7fb);box-shadow:0 12px 32px #aa91b10c}
+.app-shell.theme-lavender .berry-pet-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.app-shell.theme-lavender .berry-pet-panel-heading h2,.app-shell.theme-lavender .berry-outfit-section h2{margin:7px 0;color:#806c89;font-size:23px}
+.app-shell.theme-lavender .berry-pet-panel-heading p,.app-shell.theme-lavender .berry-outfit-section p{margin:0;color:#a397ad;font-size:12px}
+.app-shell.theme-lavender .berry-heart-counter{padding:12px 17px;border:1px solid #f2dce8;border-radius:16px;background:#fff2f7;color:#d47eaa;font-size:20px;font-weight:900;white-space:nowrap}
+.app-shell.theme-lavender .berry-heart-counter small{font-size:10px;font-weight:700}
+.app-shell.theme-lavender .berry-care-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+.app-shell.theme-lavender .berry-care-card{padding:19px;border:1px solid #f1e7ef;border-radius:18px;background:#fff}
+.app-shell.theme-lavender .berry-care-icon{font-size:25px}
+.app-shell.theme-lavender .berry-care-card h3{margin:10px 0 5px;color:#88728f;font-size:15px}
+.app-shell.theme-lavender .berry-care-card p{min-height:39px;margin:0 0 13px;color:#a397ad;font-size:11px;line-height:1.65}
+.app-shell.theme-lavender .berry-care-card select{width:100%;margin-bottom:9px;padding:10px;border:1px solid #eee1eb;border-radius:10px;background:#fffafd;color:#8b7489;font:inherit;font-size:11px}
+.app-shell.theme-lavender .berry-care-card button{width:100%;padding:10px;border:1px solid #ecd9e6;border-radius:11px;background:#fbf0f6;color:#a66f8c;font:800 11px Nunito,sans-serif;cursor:pointer}
+.app-shell.theme-lavender .berry-care-card button:disabled{opacity:.65;cursor:default}
+.app-shell.theme-lavender .berry-level-track{height:8px;margin:14px 0 7px;overflow:hidden;border-radius:9px;background:#f2eaf2}
+.app-shell.theme-lavender .berry-level-track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e9a3bf,#c9addb);transition:width .3s}
+.app-shell.theme-lavender .berry-care-card>small{color:#a397ad;font-size:10px}
+.app-shell.theme-lavender .berry-outfit-section{margin-top:26px;padding-top:22px;border-top:1px solid #f0e7f1}
+.app-shell.theme-lavender .berry-outfit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:16px}
+.app-shell.theme-lavender .berry-outfit-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:116px;padding:14px 8px;border:1px solid #f0e4ef;border-radius:16px;background:#fff;cursor:pointer;transition:transform .2s,border-color .2s}
+.app-shell.theme-lavender .berry-outfit-option:hover{transform:translateY(-3px)}
+.app-shell.theme-lavender .berry-outfit-option.selected{border-color:#dca8c4;background:#fff4f9;box-shadow:0 0 0 3px #f9e8f1}
+.app-shell.theme-lavender .berry-outfit-option>span{font-size:26px}
+.app-shell.theme-lavender .berry-outfit-option b{color:#8c748d;font-size:11px}
+.app-shell.theme-lavender .berry-outfit-option small{color:#aa9aaa;font-size:10px}
+.app-shell.theme-lavender .berry-outfit-option i{position:absolute;top:7px;right:8px;font-size:11px;font-style:normal}
+@media(max-width:760px){.app-shell.theme-lavender .berry-care-grid{grid-template-columns:1fr}.app-shell.theme-lavender .berry-care-card p{min-height:0}.app-shell.theme-lavender .berry-outfit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell.theme-lavender .berry-pet-panel{padding:20px}.app-shell.theme-lavender .berry-pet-panel-heading{align-items:flex-start}.app-shell.theme-lavender .berry-pet-actions{justify-content:center}}
