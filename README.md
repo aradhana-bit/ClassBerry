@@ -16,66 +16,61 @@
 <p align="center">
   <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=20232A" />
   <img alt="Vite" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
-  <img alt="Tesseract.js" src="https://img.shields.io/badge/OCR-Tesseract.js-7A5AF8" />
-  <img alt="License" src="https://img.shields.io/badge/License-Not%20specified-lightgrey" />
+  <img alt="Capacitor" src="https://img.shields.io/badge/Capacitor-8-119EFF?logo=capacitor&logoColor=white" />
+  <img alt="Tests" src="https://img.shields.io/badge/Tests-Node.js%20test%20runner-339933?logo=nodedotjs&logoColor=white" />
 </p>
 
 ---
 
 ## ✨ What is ClassBerry?
 
-ClassBerry turns attendance tracking into something simple and understandable. Add your subjects, mark each class as present or absent, set your own attendance target, and see exactly how many classes you can safely miss — or need to attend to get back on track.
+ClassBerry makes attendance easier to understand and manage. Add your subjects, mark each class as present or absent, set your own attendance target, and see how many additional classes you can safely miss — or how many you need to attend to recover.
 
-It is designed to make the numbers useful, not stressful. Percentages are shown to **two decimal places**, and each subject is assessed using its own attendance record.
+The goal is simple: make attendance numbers clear, useful and less stressful.
 
-## 🌼 Features
+## 🌼 Current features
 
-| Feature | What it helps you do |
+| Feature | What it does |
 | --- | --- |
-| **Subject-wise tracking** | Keep a separate attendance record for every subject. |
-| **Custom attendance target** | Set the minimum percentage you want to maintain. |
-| **Safe-skip planner** | Estimate how many upcoming classes you can miss without falling below your target. |
-| **Recovery calculations** | See how many consecutive classes you need to attend to reach your target again. |
-| **Smart Advisor** | Understand which subjects need attention and explore future attendance scenarios. |
-| **Berry Buddy** | A little companion to make the dashboard feel friendlier. |
-| **Personalisation** | Switch between the **Peach Fizz** and **Blueberry Cream** themes. |
+| **Attendance overview** | See your overall attendance, subject summaries and attendance status. |
+| **Subject tracking** | Add subjects, set individual attendance targets, mark classes and remove subjects. |
+| **Skip Planner** | Simulate missing or attending upcoming classes without changing your records. |
+| **Smart Advisor** | Review safe skips, recovery calculations, risk status and semester-end attendance forecasts. |
+| **Berry Buddy** | A friendly companion with saved preferences and progress. |
+| **Cloud account** | Optional email sign-up/sign-in with verification and manual sync to keep your data available across devices. |
+| **Installable app** | Install ClassBerry from a supported browser; the service worker caches the app shell and can fall back to it when the server is unreachable. |
+| **Mobile setup** | Capacitor configuration and setup instructions are included for Android and iOS builds. |
 
-## 🧁 How to use it
+## 🧁 Getting started
 
 1. Open the [ClassBerry app](https://classberry.onrender.com).
-2. Add your subjects and set your attendance target.
-4. Mark each class as **Present** or **Absent**.
-5. Check the dashboard, subject details and Skip Planner to understand your attendance position.
+2. Add your subjects and choose an attendance target for each one.
+3. Mark each lecture as **Present** or **Absent**.
+4. Use **Skip Planner** and **Smart Advisor** to understand your attendance position.
 
-## 🎨 The little details
+Cloud sync is optional. Choose **Connect cloud** to create an account or sign in, then select **Sync now**. When local and cloud records both exist, ClassBerry asks which copy you want to keep.
 
-- **Peach Fizz** — warm peach tones with a soft, sunny feel.
-- **Blueberry Cream** — cool blueberry and creamy pastel shades.
-- Clear attendance status colours help distinguish healthy, caution and low-attendance situations.
-- A responsive layout keeps the tracker usable on smaller screens.
+## 🔒 Data and privacy
 
-## 🔒 Data & privacy
-
-ClassBerry does **not** require an account, login or signup.
-
-Attendance information is stored in your browser using `localStorage`. This means:
-
-- Your data stays in that browser on that device.
-- It does not automatically sync to another browser or device.
-- Clearing browser storage can erase your saved data.
-- Your attendance data is stored in that browser on that device. Clearing browser storage can erase it.
-
+- Attendance and Berry Buddy data are saved locally in your browser.
+- If you choose to connect a cloud account, the app syncs your data to the ClassBerry Neon database using your authenticated session.
+- Cloud records are scoped to the signed-in user through a database row-level security policy.
+- Local browser data and cloud data are separate copies. Use **Sync now** to restore or upload data between devices.
+- Clearing browser storage can remove the local copy. Keep cloud sync current if you want a second copy.
 
 ## 🛠️ Built with
 
 - **React 18** — user interface
 - **Vite 6** — development server and production build
-- **Browser localStorage** — local persistence
+- **Neon Auth** — optional email authentication
+- **Neon Data API** — authenticated cloud sync
+- **Capacitor 8** — Android and iOS project setup
+- **Tesseract.js** — OCR dependency and timetable parsing utilities
 - **Node.js test runner** — automated tests
 
 ## 💻 Run locally
 
-You’ll need Node.js and npm installed.
+Use Node.js 22 or newer and npm.
 
 ```bash
 git clone https://github.com/aradhana-bit/ClassBerry.git
@@ -84,9 +79,9 @@ npm install
 npm run dev
 ```
 
-Vite will print a local development URL in your terminal.
+Vite prints the local development URL in your terminal.
 
-## 🧪 Tests & production build
+## 🧪 Tests and production build
 
 Run the automated tests:
 
@@ -94,23 +89,25 @@ Run the automated tests:
 npm test
 ```
 
-Create a production build:
+Create a production build (the build script runs tests first):
 
 ```bash
 npm run build
 ```
 
-The `build` script runs the test suite before building the app with Vite.
+## 📱 Android and iOS
+
+See [MOBILE_APP_SETUP.md](MOBILE_APP_SETUP.md) for the Capacitor setup instructions. Android builds require Android Studio. iOS builds require macOS and Xcode.
 
 ## 🚀 Deployment
 
-The live app is hosted on Render:
+The live web app is hosted on Render:
 
 **[https://classberry.onrender.com](https://classberry.onrender.com)**
 
 ## 🤍 Contributing
 
-Ideas, bug reports and improvements are welcome. If you spot an issue, please [open a GitHub issue](https://github.com/aradhana-bit/ClassBerry/issues) with steps to reproduce it and, if possible, a screenshot.
+Found a bug? [Open an issue](https://github.com/aradhana-bit/ClassBerry/issues) with the steps to reproduce it and, if possible, a screenshot.
 
 ---
 
