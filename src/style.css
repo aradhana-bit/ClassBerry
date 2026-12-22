@@ -818,3 +818,13 @@ body{background:radial-gradient(ellipse at 12% 5%,#fff0f6 0,transparent 33%),rad
 .app-shell.theme-lavender .berry-outfit-option small{color:#aa9aaa;font-size:10px}
 .app-shell.theme-lavender .berry-outfit-option i{position:absolute;top:7px;right:8px;font-size:11px;font-style:normal}
 @media(max-width:760px){.app-shell.theme-lavender .berry-care-grid{grid-template-columns:1fr}.app-shell.theme-lavender .berry-care-card p{min-height:0}.app-shell.theme-lavender .berry-outfit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell.theme-lavender .berry-pet-panel{padding:20px}.app-shell.theme-lavender .berry-pet-panel-heading{align-items:flex-start}.app-shell.theme-lavender .berry-pet-actions{justify-content:center}}
+
+
+/* Friendly attendance feedback */
+.attendance-toast{position:relative;display:flex;align-items:center;gap:11px;width:fit-content;max-width:min(100%,560px);margin:0 0 20px auto;padding:12px 14px 12px 13px;border:1px solid #f0dce7;border-radius:14px;background:linear-gradient(110deg,#fff4f8,#fffafd);box-shadow:0 8px 24px #9d6d8514;color:#86677c;font-size:11px;font-weight:700;animation:attendance-toast-in .22s ease-out}
+.attendance-toast-icon{width:27px;height:27px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;background:#f9e4ed;color:#bd7f9c;font-size:17px}
+.attendance-toast button{width:24px;height:24px;margin-left:5px;border:0;border-radius:7px;background:#f9eaf0;color:#a97991;font-size:17px;line-height:1}
+.row-actions .row-marked{white-space:nowrap;color:#88a88d;font-size:9px;font-weight:800;background:#eff8f0;padding:7px 9px;border-radius:9px}
+.card-actions button:disabled{cursor:default;opacity:.7;background:#f4f1f5;color:#9d91a0;border-color:#eee8ef}
+@keyframes attendance-toast-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.attendance-toast{width:100%;margin:0 0 16px;font-size:10px}}
