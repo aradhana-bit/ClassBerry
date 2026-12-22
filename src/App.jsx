@@ -16,6 +16,7 @@ export default function App() {
   });
   const [showForm, setShowForm] = useState(false);
   const [undoStack,setUndoStack]=useState([]);
+  const [attendanceNotice,setAttendanceNotice]=useState("");
   const [name, setName] = useState("");
   const [target, setTarget] = useState("75");
   const [active, setActive] = useState("Overview");
@@ -30,6 +31,7 @@ export default function App() {
   const [buddySnack, setBuddySnack] = useState(() => localStorage.getItem("classberry-buddy-snack") || "strawberry");
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(subjects)); }, [subjects]);
+  useEffect(() => { if (!attendanceNotice) return; const timer=setTimeout(() => setAttendanceNotice(""), 3600); return () => clearTimeout(timer); }, [attendanceNotice]);
   useEffect(() => { localStorage.setItem("classberry-buddy-hearts", String(buddyHearts)); }, [buddyHearts]);
   useEffect(() => { localStorage.setItem("classberry-buddy-checkin", buddyCheckin); }, [buddyCheckin]);
   useEffect(() => { localStorage.setItem("classberry-buddy-snack", buddySnack); }, [buddySnack]);
@@ -61,12 +63,17 @@ export default function App() {
   }
 
   function saveHistory() { setUndoStack(stack => [...stack, subjects].slice(-30)); }
+  function isMarkedToday(subject) {
+    const date=new Date().toLocaleDateString("en-CA");
+    return (subject.attendanceRecords||[]).some(record=>record.date===date);
+  }
   function mark(id,isPresent) {
     const date=new Date().toLocaleDateString("en-CA");
     const subject=subjects.find(s=>s.id===id);
-    if(subject?.attendanceRecords?.some(r=>r.date===date)){window.alert("Today's attendance is already marked for this subject. ");return;}
+    if(subject && isMarkedToday(subject)){setAttendanceNotice(subject.name+" is already marked for today.");return;}
     saveHistory();
     setSubjects(list=>list.map(s=>s.id===id?{...s,total:s.total+1,present:s.present+(isPresent?1:0),attendanceRecords:[...(s.attendanceRecords||[]),{id:Date.now()+Math.random(),date,present:isPresent}]}:s));
+    setAttendanceNotice((isPresent?"Present":"Absent")+" saved for "+(subject?.name||"this subject")+".");
   }
   function undoLast() {
     if(!undoStack.length)return;
@@ -104,6 +111,7 @@ export default function App() {
       <main className="main-area">
         <header className="topbar"><span>Workspace <i>/</i> {active}</span><div className="topbar-doodles" aria-hidden="true"><svg viewBox="0 0 240 54"><g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M17 18c-7-9 5-16 11-7 6-9 18-2 11 7-4 5-11 11-11 11S21 23 17 18Z"/><path d="M91 8c0 7-5 12-12 12 7 0 12 5 12 12 0-7 5-12 12-12-7 0-12-5-12-12Z"/><path d="M168 16c-5-7-14-1-10 7 3 6 10 11 10 11s7-5 10-11c4-8-5-14-10-7Z"/><path d="M218 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><path d="M126 42c-6-8-13-1-8 6 2 3 8 7 8 7s6-4 8-7c5-7-2-14-8-6Z"/></g><g fill="currentColor"><circle cx="58" cy="39" r="2"/><circle cx="140" cy="9" r="1.8"/><circle cx="197" cy="43" r="2"/></g></svg></div><span className="semester"><i /> SEMESTER TRACKER</span><CloudAccount snapshot={{subjects,buddyHearts,buddyCheckin,buddySnack}} onRestore={data=>{if(Array.isArray(data.subjects))setSubjects(data.subjects);if(data.buddyHearts!==undefined)setBuddyHearts(data.buddyHearts);if(data.buddyCheckin!==undefined)setBuddyCheckin(data.buddyCheckin);if(data.buddySnack!==undefined)setBuddySnack(data.buddySnack);}} /></header>
         <div className="page">
+          {attendanceNotice && <div className="attendance-toast" role="status"><span className="attendance-toast-icon">♡</span><span>{attendanceNotice}</span><button type="button" aria-label="Dismiss notification" onClick={()=>setAttendanceNotice("")}>×</button></div>}
           {active === "Overview" && <>
             <section className="welcome">
               <div><span className="eyebrow">✦ YOUR SEMESTER, IN SOFT FOCUS</span><h1>Hey there, <em>you've got this.</em></h1><p>A little progress every day adds up. Here's your attendance at a glance.</p></div>
@@ -127,7 +135,7 @@ export default function App() {
 
           {active === "Subjects" && <>
             <section className="welcome"><div><span className="eyebrow">▦ YOUR LEARNING LINEUP</span><h1>All your <em>subjects.</em></h1><p>Log each lecture and keep your attendance up to date.</p></div><div className="welcome-actions">{undoStack.length>0&&<button className="undo-button" onClick={undoLast}>↶ Undo last action</button>}<button className="primary-button" onClick={() => setShowForm(true)}>＋ Add subject</button></div></section>
-            {subjects.length === 0 ? <Empty onAdd={() => setShowForm(true)} /> : <div className="subject-grid">{subjects.map(s => <article className={"subject-card attendance-" + attendanceTone(pct(s), s.target, s.total > 0)} key={s.id}><div className="card-top"><span className="subject-symbol">{s.name.slice(0,2).toUpperCase()}</span><button className="delete-button" onClick={() => remove(s.id)}>Delete</button></div><h3>{s.name}</h3><div className="card-number">{fmtPct(pct(s))}%</div><div className="progress"><i style={{width: pct(s) + "%"}} /></div><div className="card-meta"><span>{s.present} present</span><span>{s.total-s.present} absent</span><span>Target {s.target}%</span></div><p className="skip-note">☕ {skips(s)} safe skips remaining</p><div className="card-actions"><button onClick={() => mark(s.id,true)}>✓ Present</button><button onClick={() => mark(s.id,false)}>× Absent</button></div></article>)}</div>}
+            {subjects.length === 0 ? <Empty onAdd={() => setShowForm(true)} /> : <div className="subject-grid">{subjects.map(s => <article className={"subject-card attendance-" + attendanceTone(pct(s), s.target, s.total > 0)} key={s.id}><div className="card-top"><span className="subject-symbol">{s.name.slice(0,2).toUpperCase()}</span><button className="delete-button" onClick={() => remove(s.id)}>Delete</button></div><h3>{s.name}</h3><div className="card-number">{fmtPct(pct(s))}%</div><div className="progress"><i style={{width: pct(s) + "%"}} /></div><div className="card-meta"><span>{s.present} present</span><span>{s.total-s.present} absent</span><span>Target {s.target}%</span></div><p className="skip-note">☕ {skips(s)} safe skips remaining</p><div className="card-actions"><button disabled={isMarkedToday(s)} onClick={() => mark(s.id,true)}>{isMarkedToday(s)?"✓ Marked today":"✓ Present"}</button><button disabled={isMarkedToday(s)} onClick={() => mark(s.id,false)}>{isMarkedToday(s)?"✓ Done":"× Absent"}</button></div></article>)}</div>}
             {subjects.length > 0 && <section className="insights-panel"><div className="insights-heading"><div><span className="eyebrow">✿ THE LITTLE DETAILS</span><h2>Subject insights</h2><p>A clearer picture of where each subject stands.</p></div></div><div className="insights-grid">{subjects.map(s => { const current=pct(s); const gap=Math.max(0,s.target-current); const absent=s.total-s.present; const status=s.total===0?"No records yet":current>=s.target?"Target reached":gap<=5?"Close to target":"Needs a recovery plan"; return <article className={"insight-card attendance-" + attendanceTone(current,s.target,s.total>0)} key={s.id}><div className="insight-top"><b>{s.name}</b><span className={s.total===0?"pill":current>=s.target?"pill good":"pill danger"}>{status}</span></div><div className="insight-big">{fmtPct(current)}<small>%</small><span> current attendance</span></div><div className="insight-track"><i style={{width:current+"%"}} /></div><div className="insight-breakdown"><div><small>Attended</small><b>{s.present}</b></div><div><small>Absent</small><b>{absent}</b></div><div><small>Target</small><b>{s.target}%</b></div><div><small>Safe skips</small><b>{skips(s)}</b></div></div><p>{s.total===0?"Mark your first class to unlock attendance insights.":current>=s.target? "You're meeting your target. Keep a steady pace.":gap+" percentage points to go. "+(recovery(s)===null?"At a 100% target, missed classes cannot be recovered.":"Attend "+recovery(s)+" consecutive classes to reach your target.")}</p></article>;})}</div></section>}
           </>}
  
@@ -214,6 +222,7 @@ function Empty({onAdd}) {
 }
 
 function SubjectRow({subject:s,mark}) {
-  return <div className={"subject-row attendance-" + attendanceTone(pct(s),s.target,s.total>0)}><span className="subject-symbol">{s.name.slice(0,2).toUpperCase()}</span><div className="row-title"><b>{s.name}</b><small>Target {s.target}% · {s.present} of {s.total} attended</small></div><div className="row-progress"><div className="progress"><i style={{width:pct(s)+"%"}} /></div><b>{fmtPct(pct(s))}%</b></div><span className={s.total===0?"pill":pct(s)<s.target?"pill danger":"pill good"}>{s.total===0?"Not started":pct(s)<s.target?"At risk":"On track"}</span><div className="row-actions"><button onClick={() => mark(s.id,true)}>✓</button><button onClick={() => mark(s.id,false)}>×</button></div></div>;
+  const markedToday=(s.attendanceRecords||[]).some(record=>record.date===new Date().toLocaleDateString("en-CA"));
+  return <div className={"subject-row attendance-" + attendanceTone(pct(s),s.target,s.total>0)}><span className="subject-symbol">{s.name.slice(0,2).toUpperCase()}</span><div className="row-title"><b>{s.name}</b><small>Target {s.target}% · {s.present} of {s.total} attended</small></div><div className="row-progress"><div className="progress"><i style={{width:pct(s)+"%"}} /></div><b>{fmtPct(pct(s))}%</b></div><span className={s.total===0?"pill":pct(s)<s.target?"pill danger":"pill good"}>{s.total===0?"Not started":pct(s)<s.target?"At risk":"On track"}</span><div className="row-actions">{markedToday?<span className="row-marked">✓ Done today</span>:<><button aria-label={"Mark "+s.name+" present"} onClick={() => mark(s.id,true)}>✓</button><button aria-label={"Mark "+s.name+" absent"} onClick={() => mark(s.id,false)}>×</button></>}</div></div>;
 }
 
