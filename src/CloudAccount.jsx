@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from "react";
+import React,{useEffect,useRef,useState} from "react";
 import {authClient} from "./lib/auth.js";
 const API="https://ep-floral-shadow-bimmnshj.apirest.c-5.ap-southeast-1.aws.neon.tech/neondb/rest/v1/classberry_user_data";
 export default function CloudAccount({snapshot,onRestore}) {
@@ -13,6 +13,8 @@ export default function CloudAccount({snapshot,onRestore}) {
   const [message,setMessage]=useState("");
   const [syncState,setSyncState]=useState("Local only");
   const [hasSynced,setHasSynced]=useState(false);
+  const lastCloudUpdate=useRef(null);
+  const lastSyncedSnapshot=useRef(JSON.stringify(snapshot));
   const snapshotJson=JSON.stringify(snapshot);
   useEffect(()=>{authClient.getSession().then(({data})=>{if(data?.user){setSession(data);setHasSynced(false);setSyncState("Connected");}}).catch(()=>{});},[]);
   useEffect(()=>{
@@ -24,7 +26,7 @@ export default function CloudAccount({snapshot,onRestore}) {
         if(tokenResult.error||!tokenResult.data?.token)throw new Error("Session refresh needed");
         await writeCloud(tokenResult.data.token,JSON.parse(snapshotJson));
         setSyncState("Synced");
-      }catch(error){setSyncState("Sync needed");setMessage(error.message||"Automatic sync failed. Use Sync now to retry.");}
+      }catch(error){setSyncState("Sync needed");setMessage(error.message||"Automatic sync failed. ClassBerry will retry when you reconnect.");}
     },1200);
     return ()=>clearTimeout(timer);
   },[session?.user?.id,hasSynced,snapshotJson]);
@@ -73,30 +75,72 @@ export default function CloudAccount({snapshot,onRestore}) {
       const token=tokenResult.data?.token;
       if(!token)throw new Error("Your session needs refreshing. Please sign in again.");
       const headers={Authorization:"Bearer "+token,Accept:"application/json"};
-      const response=await fetch(API+"?select=data&user_id=eq."+encodeURIComponent(session.user.id),{headers});
+      const response=await fetch(API+"?select=data,updated_at&user_id=eq."+encodeURIComponent(session.user.id),{headers});
       if(!response.ok)throw new Error("Could not read cloud data ("+response.status+").");
       const rows=await response.json();
       const localHasData=(snapshot.subjects||[]).length>0;
+      lastCloudUpdate.current=rows[0]?.updated_at||null;
       if(rows.length&&rows[0].data){
         const cloud=rows[0].data;
         if(localHasData){
           const restore=window.confirm("ClassBerry found data in the cloud and on this device. Choose OK to load cloud data on this device, or Cancel to keep this device's data and upload it to the cloud.");
-          if(restore)onRestore(cloud);
-          else await writeCloud(token);
-        }else onRestore(cloud);
-      }else await writeCloud(token);
+          if(restore){onRestore(cloud);lastSyncedSnapshot.current=JSON.stringify(cloud);}
+          else {await writeCloud(token,snapshot);lastSyncedSnapshot.current=snapshotJson;}
+        }else {onRestore(cloud);lastSyncedSnapshot.current=JSON.stringify(cloud);}
+      }else {await writeCloud(token,snapshot);lastSyncedSnapshot.current=snapshotJson;}
       setHasSynced(true);setSyncState("Synced");setMessage("Your ClassBerry data is synced to the cloud.");
     }catch(error){setSyncState("Sync needed");setMessage(error.message||"Sync failed.");}
     finally{setBusy(false);}
   }
+  useEffect(()=>{
+    if(!session?.user||hasSynced)return;
+    sync();
+  },[session?.user?.id,hasSynced]);
+
+  useEffect(()=>{
+    if(!session?.user||!hasSynced)return;
+    let checking=false;
+    async function pullLatest(){
+      if(checking||document.visibilityState==="hidden")return;
+      checking=true;
+      try{
+        const tokenResult=await authClient.token();
+        const token=tokenResult.data?.token;
+        if(tokenResult.error||!token)throw new Error("Session refresh needed");
+        const response=await fetch(API+"?select=data,updated_at&user_id=eq."+encodeURIComponent(session.user.id),{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});
+        if(!response.ok)throw new Error("Cloud check failed ("+response.status+").");
+        const rows=await response.json();
+        const remote=rows[0];
+        if(remote?.data&&remote.updated_at&&remote.updated_at!==lastCloudUpdate.current){
+          if(snapshotJson===lastSyncedSnapshot.current){
+            onRestore(remote.data);
+            lastSyncedSnapshot.current=JSON.stringify(remote.data);
+            setSyncState("Synced");
+          }else{
+            setSyncState("Syncing…");
+            await writeCloud(token,JSON.parse(snapshotJson));
+            setSyncState("Synced");
+          }
+          lastCloudUpdate.current=remote.updated_at;
+        }
+      }catch(error){setSyncState("Sync needed");}
+      finally{checking=false;}
+    }
+    const timer=setInterval(pullLatest,15000);
+    window.addEventListener("focus",pullLatest);
+    return ()=>{clearInterval(timer);window.removeEventListener("focus",pullLatest);};
+  },[session?.user?.id,hasSynced,snapshotJson]);
+
   async function writeCloud(token,data=snapshot){
     const payload={user_id:session.user.id,data,updated_at:new Date().toISOString()};
     const response=await fetch(API+"?on_conflict=user_id",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(payload)});
     if(!response.ok)throw new Error("Could not save cloud data ("+response.status+").");
+    lastCloudUpdate.current=payload.updated_at;
+    lastSyncedSnapshot.current=JSON.stringify(data);
   }
   async function signOut(){await authClient.signOut();setSession(null);setHasSynced(false);setSyncState("Local only");setMessage("Signed out. Your data remains saved on this device.");}
   return <div className="cloud-account">
-    {session?.user?<><span className="cloud-user">{session.user.email||"Account"} · {syncState}</span><button className="secondary-button cloud-button" onClick={sync} disabled={busy}>{busy?"Syncing…":"Sync now"}</button><button className="secondary-button cloud-button" onClick={signOut}>Sign out</button></>:<button className="secondary-button cloud-button" onClick={()=>setOpen(true)}>Connect cloud</button>}
-    {open&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}><section className="modal cloud-modal"><div className="modal-heading"><div><span className="eyebrow">CLASSBERRY CLOUD</span><h2>{mode==="signup"?"Create your account":"Welcome back"}</h2></div><button className="close-button" onClick={()=>setOpen(false)}>×</button></div><p className="cloud-intro">Keep your attendance and Berry Buddy settings available across your devices.</p><form onSubmit={submit}>{mode==="signup"&&<label>Your name<input value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" readOnly={mode==="verify"}/></label>{mode==="verify"?<label>6-digit verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="Enter code from email"/></label>:<label>Password<input type="password" minLength="8" autoComplete={mode==="signup"?"new-password":"current-password"} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>}<button className="primary-button cloud-submit" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create account":mode==="verify"?"Verify email":"Sign in"}</button></form>{mode==="verify"?<button className="text-button cloud-switch" onClick={resendCode} disabled={busy}>Didn't receive a code? Resend</button>:<button className="text-button cloud-switch" onClick={()=>{setMode(mode==="signup"?"signin":"signup");setMessage("");}}>{mode==="signup"?"Already have an account? Sign in":"New to ClassBerry? Create an account"}</button>}{message&&<p className="cloud-message" role="status">{message}</p>}<p className="cloud-footnote">Your existing local attendance is kept. The first sync asks before choosing between local and cloud data.</p></section></div>}
+    {session?.user?<><span className="cloud-user">{session.user.email||"Account"} · {syncState}</span><button className="secondary-button cloud-button" onClick={signOut}>Sign out</button></>:<button className="secondary-button cloud-button" onClick={()=>setOpen(true)}>Connect cloud</button>}
+    {open&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}><section className="modal cloud-modal"><div className="modal-heading"><div><span className="eyebrow">CLASSBERRY CLOUD</span><h2>{mode==="signup"?"Create your account":"Welcome back"}</h2></div><button className="close-button" onClick={()=>setOpen(false)}>×</button></div><p className="cloud-intro">Keep your attendance and Berry Buddy settings available across your devices.</p><form onSubmit={submit}>{mode==="signup"&&<label>Your name<input value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" readOnly={mode==="verify"}/></label>{mode==="verify"?<label>6-digit verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength="6" required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="Enter code from email"/></label>:<label>Password<input type="password" minLength="8" autoComplete={mode==="signup"?"new-password":"current-password"} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>}<button className="primary-button cloud-submit" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create account":mode==="verify"?"Verify email":"Sign in"}</button></form>{mode==="verify"?<button className="text-button cloud-switch" onClick={resendCode} disabled={busy}>Didn't receive a code? Resend</button>:<button className="text-button cloud-switch" onClick={()=>{setMode(mode==="signup"?"signin":"signup");setMessage("");}}>{mode==="signup"?"Already have an account? Sign in":"New to ClassBerry? Create an account"}</button>}{message&&<p className="cloud-message" role="status">{message}</p>}<p className="cloud-footnote">Your existing local attendance is kept. Your changes sync automatically after connecting. If both this device and cloud already have data, the first connection asks which copy to keep.</p></section></div>}
   </div>;
 }
