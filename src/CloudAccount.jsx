@@ -93,7 +93,7 @@ export default function CloudAccount({snapshot,onRestore}) {
     finally{setBusy(false);}
   }
   useEffect(()=>{
-    if(!session?.user||hasSynced||busy)return;
+    if(!session?.user||hasSynced)return;
     sync();
   },[session?.user?.id,hasSynced]);
 
