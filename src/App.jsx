@@ -15,6 +15,7 @@ export default function App() {
     }
   });
   const [showForm, setShowForm] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null);
   const [undoStack,setUndoStack]=useState([]);
   const [name, setName] = useState("");
   const [target, setTarget] = useState("75");
@@ -74,15 +75,29 @@ export default function App() {
   }
 
   function remove(id) {
-    if (window.confirm("Delete this subject and its attendance history? You can undo this action.")) {
-      saveHistory();
-      const removed = subjects.find(s => s.id === id);
-      setSubjects(list => list.filter(s => s.id !== id));
-      if (removed) {
-        try { const schedule = JSON.parse(localStorage.getItem("classberry-timetable") || "[]"); localStorage.setItem("classberry-timetable", JSON.stringify(schedule.filter(item => item.subject !== removed.name))); } catch {}
-      }
-    }
+    const subject = subjects.find(s => s.id === id);
+    if (subject) setPendingDelete(subject);
   }
+
+  function confirmRemove() {
+    if (!pendingDelete) return;
+    saveHistory();
+    setSubjects(list => list.filter(s => s.id !== pendingDelete.id));
+    try {
+      const schedule = JSON.parse(localStorage.getItem("classberry-timetable") || "[]");
+      localStorage.setItem("classberry-timetable", JSON.stringify(schedule.filter(item => item.subject !== pendingDelete.name)));
+    } catch {}
+    setPendingDelete(null);
+  }
+
+  useEffect(() => {
+    if (!pendingDelete) return;
+    function handleEscape(event) {
+      if (event.key === "Escape") setPendingDelete(null);
+    }
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [pendingDelete]);
 
   return (
     <div className="app-shell theme-lavender">
@@ -150,6 +165,18 @@ export default function App() {
         </div>
       </main>
 
+      {pendingDelete && <div className="modal-backdrop delete-modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) setPendingDelete(null);}}>
+        <section className="modal delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-copy">
+          <div className="delete-modal-art" aria-hidden="true"><span>🍓</span><i>✦</i><b>♡</b></div>
+          <span className="eyebrow">A LITTLE CHECK, BESTIE</span>
+          <h2 id="delete-modal-title">Delete {pendingDelete.name}?</h2>
+          <p id="delete-modal-copy">This will remove the subject and its attendance history. Don't worry — you can still undo it right after.</p>
+          <div className="modal-actions delete-modal-actions">
+            <button type="button" className="secondary-button" onClick={() => setPendingDelete(null)}>Keep subject</button>
+            <button type="button" className="delete-confirm-button" onClick={confirmRemove}>Yes, delete</button>
+          </div>
+        </section>
+      </div>}
       {showForm && <div className="modal-backdrop" onMouseDown={e => {if(e.target === e.currentTarget) setShowForm(false);}}><form className="modal" onSubmit={addSubject}><div className="modal-heading"><div><span className="eyebrow">BUILD YOUR SUBJECT LIST</span><h2>Add a subject</h2></div><button type="button" className="close-button" onClick={() => setShowForm(false)}>×</button></div><label>Subject name<input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Database Management Systems" required /></label><label>Minimum attendance target (%)<input type="number" min="1" max="100" value={target} onChange={e => setTarget(e.target.value)} required /></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>Cancel</button><button className="primary-button">Add subject</button></div></form></div>}
     </div>
   );
