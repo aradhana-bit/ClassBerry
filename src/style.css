@@ -818,3 +818,27 @@ body{background:radial-gradient(ellipse at 12% 5%,#fff0f6 0,transparent 33%),rad
 .app-shell.theme-lavender .berry-outfit-option small{color:#aa9aaa;font-size:10px}
 .app-shell.theme-lavender .berry-outfit-option i{position:absolute;top:7px;right:8px;font-size:11px;font-style:normal}
 @media(max-width:760px){.app-shell.theme-lavender .berry-care-grid{grid-template-columns:1fr}.app-shell.theme-lavender .berry-care-card p{min-height:0}.app-shell.theme-lavender .berry-outfit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell.theme-lavender .berry-pet-panel{padding:20px}.app-shell.theme-lavender .berry-pet-panel-heading{align-items:flex-start}.app-shell.theme-lavender .berry-pet-actions{justify-content:center}}
+
+
+/* Cute, accessible subject-delete confirmation */
+.delete-modal-backdrop{background:rgba(58,28,48,.38);backdrop-filter:blur(7px);animation:deleteFadeIn .18s ease-out}
+.delete-modal{position:relative;overflow:hidden;text-align:center;width:min(100%,390px);padding:27px 27px 23px;border:1px solid #f0dce8!important;border-radius:26px!important;background:linear-gradient(155deg,#fff 12%,#fff7fb 72%,#f8f3ff)!important;box-shadow:0 24px 80px #48243b2b!important;animation:deletePopIn .24s cubic-bezier(.2,.8,.2,1)}
+.delete-modal:before{content:"";position:absolute;width:190px;height:190px;right:-95px;top:-105px;border-radius:50%;background:#fce5ef;opacity:.65;pointer-events:none}
+.delete-modal-art{position:relative;display:grid;place-items:center;width:68px;height:68px;margin:0 auto 15px;border-radius:23px;background:linear-gradient(145deg,#ffeaf2,#f1eaff);box-shadow:inset 0 0 0 1px #fff,0 8px 20px #d9b6cd30}
+.delete-modal-art span{font-size:35px;filter:drop-shadow(0 4px 3px #c58da533);animation:deleteBerryBob 2.5s ease-in-out infinite}
+.delete-modal-art i,.delete-modal-art b{position:absolute;font-style:normal;color:#c28eae}
+.delete-modal-art i{right:7px;top:5px;font-size:15px}.delete-modal-art b{left:7px;bottom:5px;font-size:16px}
+.delete-modal>.eyebrow{display:block;font-size:8px;letter-spacing:1.7px;color:#bd8eaa!important}
+.delete-modal h2{position:relative;margin:7px 0 8px;font:800 22px Nunito;color:#70566b}
+.delete-modal>p{max-width:295px;margin:0 auto;color:#9d8d9e;font-size:11px;line-height:1.7}
+.delete-modal-actions{justify-content:center;gap:10px;margin-top:22px}
+.delete-modal-actions button{min-width:124px;padding:11px 15px;border-radius:12px;font-size:10px;font-weight:700;transition:transform .18s,box-shadow .18s}
+.delete-modal-actions button:hover{transform:translateY(-2px)}
+.delete-modal-actions .secondary-button{background:#fff!important;border:1px solid #f0e2eb!important;color:#987f95!important}
+.delete-confirm-button{border:1px solid #e9b5ca;background:linear-gradient(110deg,#e7a2bd,#d48eae);color:#fff;box-shadow:0 6px 15px #d99ab733}
+.delete-confirm-button:hover{box-shadow:0 9px 20px #d99ab74d}
+@keyframes deleteFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes deletePopIn{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes deleteBerryBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.delete-modal-backdrop,.delete-modal,.delete-modal-art span{animation:none!important}.delete-modal-actions button{transition:none}}
+@media(max-width:480px){.delete-modal{padding:23px 18px 20px;border-radius:22px!important}.delete-modal-actions{flex-direction:column-reverse}.delete-modal-actions button{width:100%}}
